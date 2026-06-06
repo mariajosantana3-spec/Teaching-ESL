@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ellipsis & Substitution – Advanced English</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,700;0,900;1,300;1,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:    #1a1814;
+    --paper:  #f7f3ec;
+    --cream:  #ede8df;
+    --accent: #c0392b;
+    --gold:   #b07d2a;
+    --blue:   #2c5f8a;
+    --muted:  #7a7060;
+    --correct:#2e7d44;
+    --wrong:  #c0392b;
+    --slide-w: 860px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Instrument Sans', sans-serif;
+    background: #2a2520;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+    color: var(--ink);
+  }
+
+  /* ── PROGRESS BAR ── */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: var(--accent);
+    transition: width 0.4s ease;
+    z-index: 100;
+  }
+
+  /* ── SLIDE CONTAINER ── */
+  #slideshow {
+    width: 100%;
+    max-width: var(--slide-w);
+  }
+
+  .slide {
+    display: none;
+    background: var(--paper);
+    border-radius: 4px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    min-height: 520px;
+    position: relative;
+    overflow: hidden;
+    animation: slideIn 0.35s ease;
+  }
+
+  .slide.active { display: flex; flex-direction: column; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SLIDE HEADER ── */
+  .slide-header {
+    padding: 2rem 2.5rem 1.2rem;
+    border-bottom: 1px solid var(--cream);
+    position: relative;
+  }
+
+  .slide-tag {
+    font-size: 0.62rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .slide-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .slide-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .case-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    margin-bottom: 0.5rem;
+  }
+
+  /* ── SLIDE BODY ── */
+  .slide-body {
+    padding: 1.5rem 2.5rem 2rem;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  /* ── INTRO TEXT ── */
+  .intro-text p {
+    font-family: 'Fraunces', serif;
+    font-size: 1rem;
+    font-weight: 300;
+    line-height: 1.85;
+    color: var(--ink);
+    margin-bottom: 1.2rem;
+  }
+
+  .intro-text p:last-child { margin-bottom: 0; }
+
+  .intro-text .redundant {
+    background: rgba(192,57,43,0.08);
+    border-bottom: 1.5px solid rgba(192,57,43,0.4);
+    padding: 0 2px;
+  }
+
+  .intro-note {
+    margin-top: 1.4rem;
+    padding: 0.8rem 1rem;
+    background: var(--cream);
+    border-left: 3px solid var(--accent);
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-style: italic;
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* ── EXPLANATION SLIDE ── */
+  .explain-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin-top: 0.5rem;
+  }
+
+  .explain-box {
+    background: var(--cream);
+    border-radius: 4px;
+    padding: 1.2rem 1.2rem 1rem;
+  }
+
+  .explain-box h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--accent);
+  }
+
+  .explain-box p {
+    font-size: 0.83rem;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  .explain-box .ex {
+    margin-top: 0.7rem;
+    font-style: italic;
+    font-size: 0.8rem;
+    color: var(--muted);
+    border-top: 1px solid #d8d2c8;
+    padding-top: 0.6rem;
+  }
+
+  .goal-box {
+    margin-top: 1.2rem;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 4px;
+    padding: 1rem 1.4rem;
+    font-size: 0.85rem;
+    line-height: 1.7;
+  }
+
+  .goal-box strong { color: #f0c060; }
+
+  /* ── RULE BOX ── */
+  .rule-box {
+    background: var(--cream);
+    border-left: 3px solid var(--blue);
+    border-radius: 0 4px 4px 0;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1.2rem;
+    font-size: 0.83rem;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  .rule-box strong { color: var(--blue); }
+
+  .rule-box .eg {
+    margin-top: 0.5rem;
+    font-style: italic;
+    color: var(--muted);
+    font-size: 0.79rem;
+  }
+
+  /* ── CHECK ALL BUTTON ── */
+  .check-all-wrap {
+    margin-top: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-check-all {
+    padding: 0.55rem 1.5rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 3px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .btn-check-all:hover { background: #3a3028; transform: translateY(-1px); }
+  .btn-check-all:active { transform: translateY(0); }
+
+  .btn-reset-all {
+    padding: 0.55rem 1.1rem;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--cream);
+    border-radius: 3px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .btn-reset-all:hover { border-color: var(--muted); color: var(--ink); }
+
+  .score-summary {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .score-summary strong { color: var(--ink); font-style: normal; }
+
+  /* ── EXERCISES ── */
+  .exercises { margin-top: 0.2rem; }
+
+  .ex-item {
+    background: #fff;
+    border: 1px solid var(--cream);
+    border-radius: 4px;
+    padding: 0.8rem 1rem;
+    margin-bottom: 0.65rem;
+    transition: border-color 0.2s;
+  }
+
+  .ex-item.correct { border-color: var(--correct); background: #f0faf3; }
+  .ex-item.wrong   { border-color: var(--wrong);   background: #fdf0f0; animation: shk 0.3s ease; }
+
+  @keyframes shk {
+    0%,100% { transform: translateX(0); }
+    30%      { transform: translateX(-4px); }
+    70%      { transform: translateX(4px); }
+  }
+
+  .ex-prompt {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+    font-weight: 500;
+  }
+
+  .ex-sentence {
+    font-family: 'Fraunces', serif;
+    font-size: 0.95rem;
+    font-weight: 300;
+    line-height: 1.6;
+    color: var(--ink);
+    margin-bottom: 0.55rem;
+  }
+
+  .ex-sentence .blank {
+    display: inline-block;
+    min-width: 110px;
+    border-bottom: 1.5px solid var(--muted);
+    margin: 0 4px;
+    vertical-align: bottom;
+    text-align: center;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.82rem;
+    padding: 0 4px 2px;
+    color: var(--ink);
+  }
+
+  .ex-input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .ex-input {
+    flex: 1;
+    min-width: 180px;
+    border: 1px solid var(--cream);
+    border-radius: 3px;
+    padding: 0.35rem 0.6rem;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.83rem;
+    background: var(--paper);
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .ex-input:focus { border-color: var(--blue); }
+  .ex-item.correct .ex-input { border-color: var(--correct); }
+  .ex-item.wrong   .ex-input { border-color: var(--wrong); }
+
+  .check-btn {
+    padding: 0.35rem 0.9rem;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+
+  .check-btn:hover { background: #1d4a6e; }
+
+  .ex-feedback {
+    font-size: 0.75rem;
+    margin-top: 0.35rem;
+    min-height: 1em;
+    font-style: italic;
+  }
+
+  .ex-item.correct .ex-feedback { color: var(--correct); }
+  .ex-item.wrong   .ex-feedback { color: var(--wrong); }
+
+  /* ── NAVIGATION ── */
+  .nav-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: var(--slide-w);
+    margin-top: 1.2rem;
+    padding: 0 0.2rem;
+  }
+
+  .nav-btn {
+    padding: 0.55rem 1.5rem;
+    border: none;
+    border-radius: 3px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .nav-btn:hover { transform: translateY(-1px); }
+  .nav-btn:active { transform: translateY(0); }
+  .nav-btn.prev { background: #3a3530; color: #c8c0b4; }
+  .nav-btn.next { background: var(--accent); color: #fff; }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; transform: none; }
+
+  .nav-info {
+    font-size: 0.75rem;
+    color: #8a8070;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── DECORATION ── */
+  .slide-deco {
+    position: absolute;
+    top: 0; right: 0;
+    width: 120px; height: 120px;
+    opacity: 0.04;
+    pointer-events: none;
+  }
+
+  @media (max-width: 600px) {
+    .slide-body { padding: 1rem 1.2rem 1.5rem; }
+    .slide-header { padding: 1.2rem 1.2rem 0.9rem; }
+    .explain-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+<div id="slideshow"></div>
+
+<div class="nav-bar">
+  <button class="nav-btn prev" id="btn-prev" onclick="changeSlide(-1)">← Previous</button>
+  <span class="nav-info" id="nav-info">1 / 8</span>
+  <button class="nav-btn next" id="btn-next" onclick="changeSlide(1)">Next →</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════════
+
+const slides = [
+
+// ── SLIDE 0: Intro text WITHOUT ellipsis ──────────────
+{
+  tag: 'Introduction',
+  title: 'Read the following text',
+  body: `
+  <div class="intro-text">
+    <p>
+      Maria went to the market yesterday morning, and Maria bought fresh vegetables at the market.
+      Maria also bought some bread at the market, and then Maria went home after going to the market.
+      Maria cooked dinner after going home, and Maria enjoyed the dinner that Maria cooked.
+    </p>
+    <p>
+      The students studied for the exam all night, and the students were very tired after studying for the exam all night.
+      Some of the students said that the students were going to pass the exam, but other students were not sure
+      that the other students were going to pass the exam. The teacher had told the students that the teacher
+      expected the students to do well in the exam.
+    </p>
+    <p>
+      Peter loves jazz music and Peter listens to jazz music every evening. His sister does not love jazz music —
+      his sister prefers classical music to jazz music. Their parents used to listen to jazz music when their parents
+      were young, and their parents still enjoy jazz music occasionally even though their parents now mostly
+      listen to classical music like their parents' daughter listens to classical music.
+    </p>
+    <div class="intro-note">
+      💡 Notice how repetitive this sounds. In the next slides, you'll learn how <strong>ellipsis</strong> and
+      <strong>substitution</strong> can make language flow naturally by avoiding unnecessary repetition.
+    </div>
+  </div>`
+},
+
+// ── SLIDE 1: What is Ellipsis & Substitution ──────────
+{
+  tag: 'Grammar Overview',
+  title: 'Ellipsis & Substitution',
+  body: `
+  <div class="explain-grid">
+    <div class="explain-box">
+      <h3>What is Ellipsis?</h3>
+      <p>Ellipsis means <strong>leaving out</strong> words or phrases that have already been mentioned
+         and can be understood from context — making speech and writing less repetitive.</p>
+      <div class="ex">
+        <em>"Have you been to Venice? Yes, I <u>have</u>."</em><br>
+        (= Yes, I have been to Venice)
+      </div>
+    </div>
+    <div class="explain-box">
+      <h3>What is Substitution?</h3>
+      <p>Substitution means <strong>replacing</strong> a word or phrase with a shorter pronoun or
+         pro-form (one, so, do, neither…) to avoid repeating the same words.</p>
+      <div class="ex">
+        <em>"I like the blue scarves much better than the green <u>ones</u>."</em><br>
+        (ones = scarves)
+      </div>
+    </div>
+  </div>
+  <div class="goal-box">
+    🎯 <strong>Main goal:</strong> Both strategies help us avoid unnecessary repetition,
+    creating <strong>cohesion</strong> and making spoken and written English sound more
+    fluent and natural. They are essential tools in advanced communication.
+  </div>`
+},
+
+// ── SLIDE 2: Case 1 – Leaving out verb phrases ────────
+{
+  tag: 'Case 1 of 6',
+  title: 'Leaving out verb phrases',
+  exercises: [
+    {
+      prompt: 'Rewrite using ellipsis — leave out the repeated verb phrase.',
+      full: '"Have you called your parents?" "Yes, I have called my parents."',
+      answer: ['yes, i have', "yes i have"],
+      hint: 'Use an auxiliary verb only'
+    },
+    {
+      prompt: 'Rewrite using ellipsis — leave out the infinitive as shown.',
+      full: 'She wanted to leave early, but she decided not to leave early.',
+      answer: ['she decided not to', 'but she decided not to'],
+      hint: 'Keep "not to" — drop everything after'
+    },
+    {
+      prompt: 'Complete with an appropriate auxiliary to avoid repeating the verb phrase.',
+      full: 'Tom said he would finish the report, and he ___.',
+      answer: ['did', 'did so'],
+      hint: 'A past simple auxiliary that replaces "finish the report"'
+    },
+    {
+      prompt: 'Rewrite the second clause using ellipsis.',
+      full: 'I needed to go shopping, but the kids didn\'t want to go shopping.',
+      answer: ["the kids didn't want to", "but the kids didn't want to"],
+      hint: 'Keep only "want to" — remove what follows'
+    },
+    {
+      prompt: 'Rewrite using ellipsis — omit the repeated modal + verb phrase.',
+      full: 'She can speak French, and her brother can speak French too.',
+      answer: ['her brother can too', 'and her brother can too', 'her brother can as well'],
+      hint: 'Replace the full VP with just the modal'
+    }
+  ]
+},
+
+// ── SLIDE 3: Case 2 – Leaving out subjects, main verbs and auxiliaries ──
+{
+  tag: 'Case 2 of 6',
+  title: 'Leaving out subjects, main verbs and auxiliaries',
+  exercises: [
+    {
+      prompt: 'Rewrite by omitting the repeated subject and auxiliary after "and".',
+      full: 'The council spent a lot of money and the council has changed nothing.',
+      answer: ['the council spent a lot of money and (has) changed nothing', 'spent a lot of money and changed nothing', 'spent a lot of money and has changed nothing'],
+      hint: 'Drop "the council" from the second clause'
+    },
+    {
+      prompt: 'Which word(s) can be left out from the second clause?',
+      full: 'The architect designed a tower, then the architect designed a bridge.',
+      answer: ['the architect', 'the architect designed'],
+      hint: 'Subject or subject + verb after "then"'
+    },
+    {
+      prompt: 'Rewrite omitting the subject and verb in the second clause.',
+      full: 'She opened the door and she walked into the room.',
+      answer: ['she opened the door and walked into the room', 'opened the door and walked into the room'],
+      hint: 'The second "she" and its verb can be dropped after "and"'
+    },
+    {
+      prompt: 'Can you use ellipsis here? Rewrite or explain why not.',
+      full: 'Although she was tired, she kept working.',
+      answer: ['no', 'cannot', "can't", 'not possible', 'no ellipsis'],
+      hint: 'Clauses with "although" usually need their subject'
+    },
+    {
+      prompt: 'Rewrite omitting the repeated subject + auxiliary after "but/or".',
+      full: 'He could stay home or he could go to the gym.',
+      answer: ['he could stay home or go to the gym', 'stay home or go to the gym'],
+      hint: 'Drop "he could" from the second option'
+    }
+  ]
+},
+
+// ── SLIDE 4: Case 3 – Pronouns ────────────────────────
+{
+  tag: 'Case 3 of 6',
+  title: 'Pronouns',
+  exercises: [
+    {
+      prompt: 'Replace the underlined noun phrase with the correct pronoun.',
+      full: '"Do you like this jacket?" "Yes, I like this jacket very much."',
+      answer: ['yes, i like it very much', 'i like it very much'],
+      hint: 'Use "it" to substitute the noun phrase'
+    },
+    {
+      prompt: 'Replace the bold phrase with "that" to substitute the whole clause.',
+      full: 'Don\'t interrupt me! I hate people interrupting me.',
+      answer: ['i hate that', "don't interrupt me! i hate that"],
+      hint: '"that" can replace a phrase or clause'
+    },
+    {
+      prompt: 'Use a possessive pronoun to substitute the bold noun phrase.',
+      full: 'You know my views on private education. Tell me your views on private education.',
+      answer: ['tell me yours', 'so tell me yours'],
+      hint: '"yours" replaces "your views on private education"'
+    },
+    {
+      prompt: 'Use "one/ones" to substitute the repeated noun.',
+      full: 'I like the blue scarves much better than the green scarves.',
+      answer: ['i like the blue scarves much better than the green ones', 'than the green ones'],
+      hint: '"ones" replaces a countable plural noun'
+    },
+    {
+      prompt: 'Replace the repeated noun phrase with the correct pronoun.',
+      full: 'You\'ve got a decent view. My view is terrible.',
+      answer: ['mine is terrible', 'my view is terrible — mine is terrible', "you've got a decent view. mine is terrible."],
+      hint: 'Use a possessive pronoun for "my view"'
+    }
+  ]
+},
+
+// ── SLIDE 5: Case 4 – so and not ─────────────────────
+{
+  tag: 'Case 4 of 6',
+  title: 'Substitution with <em>so</em> and <em>not</em>',
+  exercises: [
+    {
+      prompt: 'Replace the underlined clause with "so" after "hope".',
+      full: '"Are we getting paid today?" "I hope we are getting paid today."',
+      answer: ['i hope so', "i hope so."],
+      hint: '"so" substitutes a positive clause after hope, think, expect…'
+    },
+    {
+      prompt: 'Replace the underlined clause with "not" after "afraid".',
+      full: '"Is Danny coming to dinner?" "I\'m afraid Danny is not coming to dinner."',
+      answer: ["i'm afraid not", "i'm afraid not."],
+      hint: '"not" substitutes a negative clause'
+    },
+    {
+      prompt: 'Use "if so" to substitute the underlined clause.',
+      full: 'I hope the jumper is the right size. If the jumper is the right size, you can exchange it.',
+      answer: ['if so, you can exchange it', 'if so you can exchange it'],
+      hint: '"if so" = if that is the case'
+    },
+    {
+      prompt: 'Use "if not" to substitute the clause.',
+      full: 'It looks like some of you have finished. If you have not finished, you can check your answers.',
+      answer: ['if not, you can check your answers', 'if not you can check your answers'],
+      hint: '"if not" = if that is not the case'
+    },
+    {
+      prompt: 'Rewrite using "so" after "expect" to avoid repeating the clause.',
+      full: '"Will you be home for dinner?" "I expect I will be home for dinner."',
+      answer: ['i expect so', "i expect so."],
+      hint: '"so" after expect replaces a positive that-clause'
+    }
+  ]
+},
+
+// ── SLIDE 6: Case 5 – so / neither / nor ─────────────
+{
+  tag: 'Case 5 of 6',
+  title: 'Substitution with <em>so / neither / nor</em>',
+  exercises: [
+    {
+      prompt: 'Use "so" + auxiliary to agree positively with the statement.',
+      full: '"The old town is amazing." → The views are also amazing.',
+      answer: ['and so are the views', 'so are the views'],
+      hint: '"so" + inverted auxiliary for positive agreement'
+    },
+    {
+      prompt: 'Use "neither" to agree negatively.',
+      full: '"Gerald doesn\'t like it." → His wife also doesn\'t like it.',
+      answer: ["neither does his wife", "and neither does his wife", "nor does his wife"],
+      hint: '"neither/nor" + inverted auxiliary for negative agreement'
+    },
+    {
+      prompt: 'Use "nor" to add a negative idea.',
+      full: 'She doesn\'t want to live in the country. She also doesn\'t want to live in the town.',
+      answer: ['nor in the town', 'nor does she want to live in the town', 'nor the town'],
+      hint: '"nor" can mean "and not"'
+    },
+    {
+      prompt: 'Respond using "so did I" or "neither did I".',
+      full: '"I loved the concert." → You also loved it.',
+      answer: ['so did i', 'and so did i'],
+      hint: 'Positive statement → use "so"'
+    },
+    {
+      prompt: 'Complete with "so", "neither" or "nor" + correct auxiliary.',
+      full: '"I haven\'t been to Tokyo." → Your friend also hasn\'t been.',
+      answer: ["neither have i", "nor have i", "neither has she", "neither has he", "neither have they"],
+      hint: 'Negative → use "neither/nor" + have'
+    }
+  ]
+},
+
+// ── SLIDE 7: Case 6 – Other examples of ellipsis ─────
+{
+  tag: 'Case 6 of 6',
+  title: 'Other examples of ellipsis',
+  exercises: [
+    {
+      prompt: 'Use ellipsis to omit the repeated adjective after "wasn\'t".',
+      full: 'The first room was beautiful, but the second room wasn\'t beautiful.',
+      answer: ["the second wasn't", "but the second wasn't", "the first room was beautiful, but the second wasn't"],
+      hint: 'Leave out the adjective after the negative auxiliary'
+    },
+    {
+      prompt: 'Replace the repeated noun phrase after the superlative using ellipsis.',
+      full: 'There were a few flats in my price range, and I chose the cheapest flat.',
+      answer: ['i chose the cheapest', 'and i chose the cheapest'],
+      hint: 'Omit the noun after a superlative determiner'
+    },
+    {
+      prompt: 'Leave out the repeated verb and noun in the comparative.',
+      full: 'They built the first floor more quickly than they built the second floor.',
+      answer: ['than the second', 'than they built the second', 'more quickly than the second'],
+      hint: 'In comparatives, the repeated verb + noun can be omitted'
+    },
+    {
+      prompt: 'Omit the repeated noun phrase after the determiner.',
+      full: 'This is my favourite picture, and that\'s my husband\'s favourite picture.',
+      answer: ["that's my husband's", "and that's my husband's"],
+      hint: 'Leave the possessive determiner, drop the noun'
+    },
+    {
+      prompt: 'Use ellipsis to leave out the repeated "be" + adjective.',
+      full: 'The cake looks delicious and I think the pudding will be delicious too.',
+      answer: ['the pudding will be too', 'the pudding will too', 'and the pudding will be too', 'i think the pudding will be too'],
+      hint: 'The adjective can be omitted when recoverable from context'
+    }
+  ]
+}
+
+]; // end slides
+
+// ═══════════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════════
+
+let current = 0;
+
+function buildSlide(s, idx) {
+  const div = document.createElement('div');
+  div.className = 'slide' + (idx === 0 ? ' active' : '');
+  div.id = 'slide-' + idx;
+
+  let inner = `
+    <svg class="slide-deco" viewBox="0 0 100 100" fill="none">
+      <circle cx="80" cy="20" r="60" fill="${idx % 2 === 0 ? '#c0392b' : '#2c5f8a'}"/>
+    </svg>
+    <div class="slide-header">
+      ${s.exercises ? `<div class="case-badge">${s.tag}</div>` : `<p class="slide-tag">${s.tag}</p>`}
+      <h2 class="slide-title">${s.title}</h2>
+    </div>
+    <div class="slide-body">`;
+
+  if (s.body) {
+    inner += s.body;
+  }
+
+  if (s.exercises) {
+    if (s.rule) inner += `<div class="rule-box">${s.rule}</div>`;
+    inner += `<div class="exercises">`;
+    s.exercises.forEach((ex, ei) => {
+      inner += `
+        <div class="ex-item" id="ex-${idx}-${ei}">
+          <div class="ex-prompt">${ei+1}. ${ex.prompt}</div>
+          <div class="ex-sentence">${ex.full}</div>
+          <div class="ex-input-row">
+            <input class="ex-input" type="text" placeholder="Your answer…"
+              id="inp-${idx}-${ei}"
+              onkeydown="if(event.key==='Enter')checkEx(${idx},${ei})">
+            <button class="check-btn" onclick="checkEx(${idx},${ei})">Check</button>
+          </div>
+          <div class="ex-feedback" id="fb-${idx}-${ei}"></div>
+        </div>`;
+    });
+    inner += `</div>
+      <div class="check-all-wrap">
+        <button class="btn-check-all" onclick="checkAll(${idx})">✓ Check all answers</button>
+        <button class="btn-reset-all" onclick="resetAll(${idx})">Reset</button>
+        <span class="score-summary" id="score-${idx}"></span>
+      </div>`;
+  }
+
+  inner += `</div>`;
+  div.innerHTML = inner;
+  return div;
+}
+
+function init() {
+  const ss = document.getElementById('slideshow');
+  slides.forEach((s, i) => ss.appendChild(buildSlide(s, i)));
+  updateNav();
+}
+
+function changeSlide(dir) {
+  const all = document.querySelectorAll('.slide');
+  all[current].classList.remove('active');
+  current = Math.max(0, Math.min(slides.length - 1, current + dir));
+  all[current].classList.add('active');
+  updateNav();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateNav() {
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === slides.length - 1;
+  document.getElementById('nav-info').textContent = `${current + 1} / ${slides.length}`;
+  const pct = ((current) / (slides.length - 1)) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function normalise(str) {
+  return str.toLowerCase()
+    .replace(/['']/g, "'")
+    .replace(/["""]/g, '"')
+    .replace(/[.,!?]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function checkEx(slideIdx, exIdx) {
+  const ex    = slides[slideIdx].exercises[exIdx];
+  const inp   = document.getElementById(`inp-${slideIdx}-${exIdx}`);
+  const item  = document.getElementById(`ex-${slideIdx}-${exIdx}`);
+  const fb    = document.getElementById(`fb-${slideIdx}-${exIdx}`);
+  const val   = normalise(inp.value);
+
+  if (!val) return;
+
+  const correct = ex.answer.some(a => normalise(a) === val ||
+                                       normalise(a).includes(val) ||
+                                       val.includes(normalise(a)));
+
+  item.classList.remove('correct', 'wrong');
+  if (correct) {
+    item.classList.add('correct');
+    fb.textContent = '✓ Well done!';
+    inp.disabled = true;
+  } else {
+    item.classList.add('wrong');
+    fb.textContent = `✗ Hint: ${ex.hint}`;
+    setTimeout(() => { item.classList.remove('wrong'); }, 1200);
+  }
+}
+
+function checkAll(slideIdx) {
+  const exList = slides[slideIdx].exercises;
+  let correct = 0, answered = 0;
+  exList.forEach((ex, ei) => {
+    const inp  = document.getElementById(`inp-${slideIdx}-${ei}`);
+    const item = document.getElementById(`ex-${slideIdx}-${ei}`);
+    const fb   = document.getElementById(`fb-${slideIdx}-${ei}`);
+    if (item.classList.contains('correct')) { correct++; answered++; return; }
+    const val = normalise(inp.value);
+    if (!val) return;
+    answered++;
+    const isCorrect = ex.answer.some(a => normalise(a) === val ||
+                                          normalise(a).includes(val) ||
+                                          val.includes(normalise(a)));
+    item.classList.remove('correct', 'wrong');
+    if (isCorrect) {
+      item.classList.add('correct');
+      fb.textContent = '✓ Well done!';
+      inp.disabled = true;
+      correct++;
+    } else {
+      item.classList.add('wrong');
+      fb.textContent = `✗ Hint: ${ex.hint}`;
+      setTimeout(() => item.classList.remove('wrong'), 1400);
+    }
+  });
+  const summary = document.getElementById(`score-${slideIdx}`);
+  if (answered === 0) {
+    summary.innerHTML = 'Fill in at least one answer first.';
+  } else {
+    const total = exList.length;
+    summary.innerHTML = `<strong>${correct} / ${total}</strong> correct`;
+  }
+}
+
+function resetAll(slideIdx) {
+  const exList = slides[slideIdx].exercises;
+  exList.forEach((_, ei) => {
+    const inp  = document.getElementById(`inp-${slideIdx}-${ei}`);
+    const item = document.getElementById(`ex-${slideIdx}-${ei}`);
+    const fb   = document.getElementById(`fb-${slideIdx}-${ei}`);
+    inp.value = '';
+    inp.disabled = false;
+    item.classList.remove('correct', 'wrong');
+    fb.textContent = '';
+  });
+  document.getElementById(`score-${slideIdx}`).innerHTML = '';
+}
+
+init();
+</script>
+</body>
+</html>
